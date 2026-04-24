@@ -1,0 +1,1 @@
+"""ETH alert bot package."""
