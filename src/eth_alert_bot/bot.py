@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import traceback
 import threading
 import time
 
@@ -70,11 +71,20 @@ class EthAlertBot:
 
     def run_forever(self) -> None:
         while True:
-            self._poll_updates()
-            now = time.time()
-            if now >= self.next_scan_at:
-                self.scan_and_alert()
-                self.next_scan_at = now + self.settings.scan_interval_seconds
+            try:
+                self._poll_updates()
+                now = time.time()
+                if now >= self.next_scan_at:
+                    self.scan_and_alert()
+                    self.next_scan_at = now + self.settings.scan_interval_seconds
+            except Exception as exc:
+                print(
+                    f"[{datetime.now(timezone.utc).isoformat()}] "
+                    f"Bot loop error: {exc}",
+                    flush=True,
+                )
+                traceback.print_exc()
+                time.sleep(5)
 
     def _poll_updates(self) -> None:
         offset = self.store.get_last_update_id() + 1
@@ -197,6 +207,7 @@ def run() -> None:
 
     print(
         f"[{datetime.now(timezone.utc).isoformat()}] ETH alert bot started "
-        f"on {settings.bind_host}:{settings.port}"
+        f"on {settings.bind_host}:{settings.port}",
+        flush=True,
     )
     bot.run_forever()
