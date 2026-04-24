@@ -64,6 +64,9 @@ class Settings:
     max_market_cap_usd: float
     min_pair_age_minutes: int
     max_pair_age_hours: int
+    revival_min_age_days: int
+    fresh_signal_max_age_hours: int
+    continuation_signal_max_age_days: int
     dedup_alert_hours: int
     telegram_poll_timeout_seconds: int
     allowed_chat_ids: tuple[int, ...]
@@ -83,9 +86,12 @@ def load_settings() -> Settings:
         min_liquidity_usd=_get_float("MIN_LIQUIDITY_USD", 25_000),
         min_5m_volume_usd=_get_float("MIN_5M_VOLUME_USD", 5_000),
         min_1h_volume_usd=_get_float("MIN_1H_VOLUME_USD", 25_000),
-        max_market_cap_usd=_get_float("MAX_MARKET_CAP_USD", 25_000_000),
+        max_market_cap_usd=_get_float("MAX_MARKET_CAP_USD", 0),
         min_pair_age_minutes=_get_int("MIN_PAIR_AGE_MINUTES", 5),
-        max_pair_age_hours=_get_int("MAX_PAIR_AGE_HOURS", 72),
+        max_pair_age_hours=_get_int("MAX_PAIR_AGE_HOURS", 0),
+        revival_min_age_days=_get_int("REVIVAL_MIN_AGE_DAYS", 45),
+        fresh_signal_max_age_hours=_get_int("FRESH_SIGNAL_MAX_AGE_HOURS", 24),
+        continuation_signal_max_age_days=_get_int("CONTINUATION_SIGNAL_MAX_AGE_DAYS", 30),
         dedup_alert_hours=_get_int("DEDUP_ALERT_HOURS", 6),
         telegram_poll_timeout_seconds=_get_int("TELEGRAM_POLL_TIMEOUT_SECONDS", 30),
         allowed_chat_ids=_get_chat_ids("ALLOWED_CHAT_IDS"),

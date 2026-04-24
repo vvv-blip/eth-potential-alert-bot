@@ -32,15 +32,16 @@ def format_alert(result: ScanResult) -> str:
     warnings = "\n".join(f"• {warning}" for warning in b.warnings[:2])
 
     lines = [
-        f"NEW CALL • {b.confidence_label}",
+        f"NEW CALL • {b.confidence_label} • {b.archetype}",
         f"{s.name} (${s.symbol})",
         f"Score {b.score}/100",
         s.token_address,
         "",
         f"MC {format_money(s.market_cap_usd)} • Liq {format_money(s.liquidity_usd)}",
-        f"5m {format_money(s.volume_m5)} • 1h {format_money(s.volume_h1)} • 24h {format_money(s.volume_h24)}",
-        f"Buys {s.buys_m5} • Sells {s.sells_m5} • Age {int(s.age_minutes)}m • Dex {s.dex_id}",
-        f"Price 5m {s.price_change_m5:+.1f}% • 1h {s.price_change_h1:+.1f}% • Boosts {s.boost_count}",
+        f"5m {format_money(s.volume_m5)} • 1h {format_money(s.volume_h1)} • 6h {format_money(s.volume_h6)} • 24h {format_money(s.volume_h24)}",
+        f"5m B/S {s.buys_m5}/{s.sells_m5} • 1h B/S {s.buys_h1}/{s.sells_h1} • Dex {s.dex_id}",
+        f"Price 5m {s.price_change_m5:+.1f}% • 1h {s.price_change_h1:+.1f}% • 6h {s.price_change_h6:+.1f}% • 24h {s.price_change_h24:+.1f}%",
+        f"Age {int(s.age_minutes)}m • Boosts {s.boost_count} • CTO {('yes' if s.community_takeover or s.profile_cto else 'no')} • Orders {s.approved_order_count}",
         f"Sources: {source_tags}",
         "",
         reasons,
@@ -129,8 +130,10 @@ class EthAlertBot:
                         f"Min liquidity: {format_money(self.settings.min_liquidity_usd)}",
                         f"Min 5m volume: {format_money(self.settings.min_5m_volume_usd)}",
                         f"Min 1h volume: {format_money(self.settings.min_1h_volume_usd)}",
-                        f"Max market cap: {format_money(self.settings.max_market_cap_usd)}",
-                        f"Age window: {self.settings.min_pair_age_minutes}m to {self.settings.max_pair_age_hours}h",
+                        f"Max market cap: {('disabled' if self.settings.max_market_cap_usd <= 0 else format_money(self.settings.max_market_cap_usd))}",
+                        f"Min age: {self.settings.min_pair_age_minutes}m",
+                        f"Fresh max age: {self.settings.fresh_signal_max_age_hours}h",
+                        f"Revival min age: {self.settings.revival_min_age_days}d",
                         f"Subscribers: {subscribers}",
                     ]
                 ),
